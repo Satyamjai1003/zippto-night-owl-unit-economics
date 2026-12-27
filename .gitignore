@@ -1,0 +1,22 @@
+# Python-generated files
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Raw or row-level assignment data
+Data_and_Problem_Statement/
+orders.csv
+orders_clean.csv
+customers.csv
+experiment_assignment.csv
+riders.csv
+stores.csv
+dashboard_data.csv/
+dashboard_data.csv.gz
