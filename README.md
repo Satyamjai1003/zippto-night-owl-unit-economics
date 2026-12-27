@@ -4,7 +4,7 @@ Data Analyst (Gen AI) assignment, India AI Open Round 2. A full analysis of Zipp
 
 | Deliverable | Link |
 | --- | --- |
-| Live dashboard (Streamlit) | ADD LINK |
+| Live dashboard (Streamlit) | [Open the live dashboard](https://zippto-night-owl-unit-economics.streamlit.app/) |
 | Analysis report | [Assignment report (PDF)](reports/Assignment_Report.pdf) |
 | CFO memo (1 page) | [CFO memo (PDF)](reports/cfo_memo.pdf) |
 
@@ -224,7 +224,7 @@ Margins here are before store cost, which is the same in both groups.
 
 ## 11. Dashboard (M5)
 
-**Live link:** ADD LINK. To run it locally: `python -m streamlit run app.py` (after steps 1 to 6 above).
+**Live link:** [Open the live dashboard](https://zippto-night-owl-unit-economics.streamlit.app/). To run it locally: `python -m streamlit run app.py` (after steps 1 to 6 above).
 
 **Filters (sidebar):** city, hour band, experiment group and week range, plus a Reset button.
 
