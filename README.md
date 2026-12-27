@@ -58,6 +58,7 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 │   ├── questions.md           business questions and definitions
 │   ├── cost_sheet.json        unit-cost assumptions
 │   ├── cost_rider_by_hour.csv rider costs by hour
+│   ├── dashboard_data.csv     prepared dashboard export (approved for deployment)
 │   └── downloaded source data (kept locally, excluded from Git)
 │
 ├── clean_pandas.py            step 1  cleaning, writes orders_clean.csv
@@ -78,7 +79,7 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 ├── store_scenarios.csv        store closure what-ifs
 ├── night_forecast.csv         4-week forecast
 ├── supporting_answers.csv     output of supporting_queries.py
-├── dashboard_data.csv.gz      generated order-level data (kept locally, excluded from Git)
+├── dashboard_data.csv.gz      optional compressed local dashboard export
 │
 └── reports/
     ├── analysis_report.pdf    full report
@@ -87,7 +88,7 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 
 ## 5. Data
 
-The row-level dataset is **not included** in this public repo. Download it from the assignment page (v1.1 zip: `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip`) and extract it into `Data_and_Problem_Statement/`. Row-level customer/order files are ignored by Git.
+The raw source dataset is **not included** in this public repo. Download it from the assignment page (v1.1 zip: `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip`) and extract it into `Data_and_Problem_Statement/`. Raw source files remain ignored by Git. The prepared `dashboard_data.csv` export is included for the public Streamlit deployment.
 
 | File in `Data_and_Problem_Statement/` | Contents |
 | --- | --- |
@@ -243,7 +244,7 @@ Margins here are before store cost, which is the same in both groups.
 
 How KPIs are defined: repeat rate is the share of customers with 2 or more orders **within the current selection**; on time means delivered within the promised minutes; margin includes night store cost, which is allocated to each store-night's orders so store totals match Q6.
 
-**Deploying on Streamlit Community Cloud:** put `app.py`, `ask_data.py`, `requirements.txt`, `dashboard_data.csv.gz`, `experiment_weekly.csv`, `experiment_results.csv` and `night_forecast.csv` in the repo root, then create an app at share.streamlit.io with `app.py` as the main file.
+**Deploying on Streamlit Community Cloud:** connect this GitHub repository, select branch `main` and set `app.py` as the main file. The app reads `Data_and_Problem_Statement/dashboard_data.csv` and the committed experiment/forecast result files. A local `dashboard_data.csv.gz`, when present, takes precedence.
 
 ## 12. Bonus analyses
 

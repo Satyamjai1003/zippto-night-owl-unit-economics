@@ -1,10 +1,19 @@
 # Zippto Night Owl dashboard. Run with: python -m streamlit run app.py
 import datetime as dt
+import sys
+from pathlib import Path
+
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+
+APP_DIR = Path(__file__).resolve().parent
+if str(APP_DIR) not in sys.path:
+    sys.path.insert(0, str(APP_DIR))
+
 from ask_data import answer, SUGGESTIONS
+from project_paths import data_file, output_file
 
 st.set_page_config(page_title="Zippto Night Owl", page_icon="🦉", layout="wide")
 LAUNCH, NIGHT_COST, NIGHTS, NIGHT_STORES = dt.date(2026, 9, 28), 2300, 56, 16
@@ -68,10 +77,25 @@ def rupee(x, d=1):
 
 @st.cache_data
 def load():
-    d = pd.read_csv("dashboard_data.csv.gz", parse_dates=["week"])
+    dashboard_data_path = next(
+        (path for path in (output_file("dashboard_data.csv.gz"), data_file("dashboard_data.csv")) if path.is_file()),
+        None,
+    )
+    if dashboard_data_path is None:
+        raise FileNotFoundError(
+            "Dashboard data is missing. Run `python prepare_dashboard.py` or provide "
+            "`Data_and_Problem_Statement/dashboard_data.csv`."
+        )
+
+    d = pd.read_csv(dashboard_data_path, parse_dates=["week"])
     d["week"] = d["week"].dt.date
-    res = pd.read_csv("experiment_results.csv", index_col=0)
-    return d, pd.read_csv("experiment_weekly.csv"), pd.read_csv("night_forecast.csv"), res
+    res = pd.read_csv(output_file("experiment_results.csv"), index_col=0)
+    return (
+        d,
+        pd.read_csv(output_file("experiment_weekly.csv")),
+        pd.read_csv(output_file("night_forecast.csv")),
+        res,
+    )
 
 data, exp_weekly, forecast, exp_res = load()
 post = data[data["week"] >= LAUNCH]
