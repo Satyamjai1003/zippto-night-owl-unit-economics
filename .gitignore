@@ -11,7 +11,6 @@ venv/
 .streamlit/secrets.toml
 
 # Raw or row-level assignment data
-Data_and_Problem_Statement/
 orders.csv
 orders_clean.csv
 customers.csv

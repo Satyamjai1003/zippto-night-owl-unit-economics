@@ -1,19 +1,21 @@
-# Supporting queries (working questions used in the report). Run after clean_pandas.py, in the same folder.
+# Supporting queries (working questions used in the report). Run from the project root after clean_pandas.py.
 import duckdb
 import pandas as pd
 
+from project_paths import data_file, duckdb_path, output_file
+
 con = duckdb.connect()
-con.execute("""
+con.execute(f"""
 CREATE VIEW o AS
 SELECT *, hour(ts_ist) AS hr,
        CASE WHEN hour(ts_ist) < 4 THEN 'night' ELSE 'day' END AS daypart,
        CASE WHEN ts_ist >= TIMESTAMP '2026-09-28' THEN 'post' ELSE 'pre' END AS period
-FROM read_csv_auto('orders_clean.csv')
+FROM read_csv_auto('{duckdb_path(output_file("orders_clean.csv"))}')
 WHERE ts_ist < TIMESTAMP '2026-11-23';
 
-CREATE VIEW stores AS SELECT * FROM read_csv_auto('stores.csv');
-CREATE VIEW rider AS SELECT * FROM read_csv_auto('cost_rider_by_hour.csv');
-CREATE VIEW exp AS SELECT * FROM read_csv_auto('experiment_assignment.csv');
+CREATE VIEW stores AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("stores.csv"))}');
+CREATE VIEW rider AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("cost_rider_by_hour.csv"))}');
+CREATE VIEW exp AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("experiment_assignment.csv"))}');
 
 -- delivered orders after launch, with margin (store cost: Rs 2300 x 56 nights per night store)
 CREATE VIEW m AS
@@ -94,4 +96,4 @@ for title, sql in questions.items():
     result = con.execute(sql).df()
     print(f"\n{title}\n{result.to_string(index=False)}")
     rows.append({"question": title, "answer": result.to_csv(index=False).strip(), "query": sql.strip()})
-pd.DataFrame(rows).to_csv("supporting_answers.csv", index=False)
+pd.DataFrame(rows).to_csv(output_file("supporting_answers.csv"), index=False)

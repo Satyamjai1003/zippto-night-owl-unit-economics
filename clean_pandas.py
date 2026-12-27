@@ -1,8 +1,10 @@
-# Step 1: clean the Zippto orders. Run from the folder that holds the CSV files.
+# Step 1: clean the Zippto orders. Run from the project root.
 import pandas as pd
 
-orders = pd.read_csv("orders.csv")
-stores = pd.read_csv("stores.csv")
+from project_paths import data_file, output_file
+
+orders = pd.read_csv(data_file("orders.csv"))
+stores = pd.read_csv(data_file("stores.csv"))
 print("1. raw rows:", len(orders))
 
 # 2. One time zone. Times ending in Z are UTC; the rest are already IST.
@@ -32,4 +34,4 @@ clean = orders[~is_refund].copy()
 clean["refund_amt"] = clean["order_id"].map(refund_total).fillna(0)
 print("6. clean orders:", len(clean))
 
-clean.to_csv("orders_clean.csv", index=False)
+clean.to_csv(output_file("orders_clean.csv"), index=False)

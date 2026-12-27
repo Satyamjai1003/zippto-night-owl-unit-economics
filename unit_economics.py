@@ -1,11 +1,14 @@
-# Step 2: unit economics. Run after clean_pandas.py, in the same folder.
+# Step 2: unit economics. Run from the project root after clean_pandas.py.
 import json
 import pandas as pd
 
-orders = pd.read_csv("orders_clean.csv", parse_dates=["ts_ist"])
-rider = pd.read_csv("cost_rider_by_hour.csv").set_index("hour")["rider_cost_per_order"]
-stores = pd.read_csv("stores.csv")
-cost = json.load(open("cost_sheet.json"))
+from project_paths import data_file, output_file
+
+orders = pd.read_csv(output_file("orders_clean.csv"), parse_dates=["ts_ist"])
+rider = pd.read_csv(data_file("cost_rider_by_hour.csv")).set_index("hour")["rider_cost_per_order"]
+stores = pd.read_csv(data_file("stores.csv"))
+with data_file("cost_sheet.json").open(encoding="utf-8") as cost_file:
+    cost = json.load(cost_file)
 
 # 1. Delivered orders in the 8 weeks after launch
 start, end = pd.Timestamp("2026-09-28"), pd.Timestamp("2026-11-23")
@@ -43,8 +46,8 @@ by_band, by_city = summary("band"), summary(["city", "band"])
 print(by_band.T.to_string())
 print()
 print(by_city[["orders", "margin_before_store", "store_cost", "margin", "total_margin"]].to_string())
-by_band.to_csv("margin_by_band.csv")
-by_city.to_csv("margin_by_city_band.csv")
+by_band.to_csv(output_file("margin_by_band.csv"))
+by_city.to_csv(output_file("margin_by_city_band.csv"))
 
 # 4. Break-even: orders per store per night needed to pay the store cost
 n = df[night]
@@ -55,7 +58,7 @@ print(f"\nNight orders per store per night: needed {needed:.1f}, actual {actual:
 per_store = n.groupby("store_id")["margin_before_store"].agg(["size", "sum"])
 per_store["profit"] = per_store["sum"] - nights * cost["night_store_cost_per_store_per_night_inr"]
 per_store = per_store.sort_values("profit")
-per_store.to_csv("night_profit_by_store.csv")
+per_store.to_csv(output_file("night_profit_by_store.csv"))
 print(f"Night stores that lose money: {(per_store['profit'] < 0).sum()} of {len(per_store)}")
 print(f"Total night profit after store cost: Rs {per_store['profit'].sum():,.0f}")
 

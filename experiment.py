@@ -1,12 +1,14 @@
-# Step 3: free delivery vs control. Run after clean_pandas.py, in the same folder.
+# Step 3: free delivery vs control. Run from the project root after clean_pandas.py.
 import numpy as np
 import pandas as pd
 from scipy import stats
 
-orders = pd.read_csv("orders_clean.csv", parse_dates=["ts_ist"])
-groups = pd.read_csv("experiment_assignment.csv")
-customers = pd.read_csv("customers.csv", parse_dates=["signup_date"])
-rider = pd.read_csv("cost_rider_by_hour.csv").set_index("hour")["rider_cost_per_order"]
+from project_paths import data_file, output_file
+
+orders = pd.read_csv(output_file("orders_clean.csv"), parse_dates=["ts_ist"])
+groups = pd.read_csv(data_file("experiment_assignment.csv"))
+customers = pd.read_csv(data_file("customers.csv"), parse_dates=["signup_date"])
+rider = pd.read_csv(data_file("cost_rider_by_hour.csv")).set_index("hour")["rider_cost_per_order"]
 
 start, end = pd.Timestamp("2026-09-28"), pd.Timestamp("2026-11-23")
 d = orders[(orders["status"] == "DELIVERED") & (orders["ts_ist"] < end)].copy()
@@ -67,7 +69,7 @@ res["p_value"] = [2 * min(((diff[m] <= 0).sum() + 1), ((diff[m] >= 0).sum() + 1)
 res["p_value"] = res["p_value"].clip(upper=1)
 print("\nEFFECTS")
 print(res.round(4).to_string())
-res.to_csv("experiment_results.csv")
+res.to_csv(output_file("experiment_results.csv"))
 
 # 3. Novelty: is the lift fading week by week?
 night = night.assign(week=(night["ts_ist"] - start).dt.days // 7 + 1)
@@ -81,6 +83,6 @@ for week, w in night.groupby("week"):
 wk = pd.DataFrame(rows, columns=["week", "control", "free", "difference", "low_95", "high_95", "lift_%", "se"])
 print("\nWEEKLY NIGHT ORDERS PER CUSTOMER")
 print(wk.drop(columns="se").round(4).to_string(index=False))
-wk.to_csv("experiment_weekly.csv", index=False)
+wk.to_csv(output_file("experiment_weekly.csv"), index=False)
 fit = stats.linregress(wk["week"], wk["lift_%"])
 print(f"  trend in lift: {fit.slope:.2f} points per week, p = {fit.pvalue:.3f}")

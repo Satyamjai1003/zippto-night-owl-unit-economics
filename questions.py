@@ -1,22 +1,23 @@
 # The 12 official business questions, answered in SQL (DuckDB).
-# Run in the folder with orders.csv, stores.csv, experiment_assignment.csv, cost_rider_by_hour.csv
-# and orders_clean.csv (made by clean_pandas.py).
+# Run from the project root after clean_pandas.py.
 import duckdb
 import pandas as pd
 
+from project_paths import data_file, duckdb_path, output_file
+
 con = duckdb.connect()
-con.execute("""
-CREATE VIEW raw AS SELECT * FROM read_csv('orders.csv', types={'created_at':'VARCHAR'});
-CREATE VIEW stores AS SELECT * FROM read_csv_auto('stores.csv');
-CREATE VIEW exp AS SELECT * FROM read_csv_auto('experiment_assignment.csv');
-CREATE VIEW rider AS SELECT * FROM read_csv_auto('cost_rider_by_hour.csv');
+con.execute(f"""
+CREATE VIEW raw AS SELECT * FROM read_csv('{duckdb_path(data_file("orders.csv"))}', types={{'created_at':'VARCHAR'}});
+CREATE VIEW stores AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("stores.csv"))}');
+CREATE VIEW exp AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("experiment_assignment.csv"))}');
+CREATE VIEW rider AS SELECT * FROM read_csv_auto('{duckdb_path(data_file("cost_rider_by_hour.csv"))}');
 
 -- cleaned delivered orders, with night/day and period
 CREATE VIEW d AS
 SELECT *, hour(ts_ist) AS hr,
        CASE WHEN hour(ts_ist) < 4 THEN 'night' ELSE 'day' END AS daypart,
        ts_ist >= TIMESTAMP '2026-09-28' AS since_launch
-FROM read_csv_auto('orders_clean.csv') WHERE status = 'DELIVERED';
+FROM read_csv_auto('{duckdb_path(output_file("orders_clean.csv"))}') WHERE status = 'DELIVERED';
 
 -- since launch, with contribution margin before store cost (cost_sheet.json formula)
 CREATE VIEW s AS
@@ -95,4 +96,4 @@ for title, sql in questions.items():
     result = con.execute(sql).df()
     print(f"\n{title}\n{result.to_string(index=False)}")
     rows.append({"question": title, "answer": result.to_csv(index=False).strip(), "query": sql.strip()})
-pd.DataFrame(rows).to_csv("answer_table.csv", index=False)
+pd.DataFrame(rows).to_csv(output_file("answer_table.csv"), index=False)

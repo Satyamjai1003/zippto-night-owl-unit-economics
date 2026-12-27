@@ -1,9 +1,11 @@
-# Step 6: store scenarios and 4-week night forecast. Run after clean_pandas.py.
+# Step 6: store scenarios and 4-week night forecast. Run from the project root.
 import numpy as np
 import pandas as pd
 
-o = pd.read_csv("orders_clean.csv", parse_dates=["ts_ist"])
-rider = pd.read_csv("cost_rider_by_hour.csv").set_index("hour")["rider_cost_per_order"]
+from project_paths import data_file, output_file
+
+o = pd.read_csv(output_file("orders_clean.csv"), parse_dates=["ts_ist"])
+rider = pd.read_csv(data_file("cost_rider_by_hour.csv")).set_index("hour")["rider_cost_per_order"]
 night = o[(o["ts_ist"] >= "2026-09-28") & (o["ts_ist"] < "2026-11-23") & (o["ts_ist"].dt.hour < 4)].copy()
 
 # 1. Scenarios: keep fewer stores per city. What share of orders must be retained to break even?
@@ -22,7 +24,7 @@ for city, g in d.groupby("city"):
         rows.append(row)
 s = pd.DataFrame(rows)
 print(s.to_string(index=False))
-s.to_csv("store_scenarios.csv", index=False)
+s.to_csv(output_file("store_scenarios.csv"), index=False)
 
 # 2. Forecast: average of the last 4 same weekdays, by city (all placed orders)
 daily = night.groupby([night["ts_ist"].dt.normalize(), "city"]).size().unstack()
@@ -52,4 +54,4 @@ result = pd.concat({"forecast": total, "low": total * (1 - ratio), "high": total
 result = result.stack(level=1).rename_axis(["week", "city"]).reset_index()
 print(f"\nFORECAST from {future[0].date()} to {future[-1].date()} (night orders per week)")
 print(result.to_string(index=False))
-result.to_csv("night_forecast.csv", index=False)
+result.to_csv(output_file("night_forecast.csv"), index=False)

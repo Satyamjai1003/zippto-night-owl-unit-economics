@@ -52,8 +52,15 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 ├── requirements.txt           packages for the deployed dashboard
 ├── .streamlit/config.toml     dashboard theme (optional)
 │
+├── project_paths.py           shared source-data and output paths
+├── Data_and_Problem_Statement/
+│   ├── README.md              source data and assignment notes
+│   ├── questions.md           business questions and definitions
+│   ├── cost_sheet.json        unit-cost assumptions
+│   ├── cost_rider_by_hour.csv rider costs by hour
+│   └── downloaded source data (kept locally, excluded from Git)
+│
 ├── clean_pandas.py            step 1  cleaning, writes orders_clean.csv
-├── run_cleaning.py            step 1  same cleaning in DuckDB SQL (alternative)
 ├── questions.py               step 2  the 12 official questions in SQL, writes answer_table.csv
 ├── unit_economics.py          step 3  margin build-up by hour band and city
 ├── experiment.py              step 4  free delivery vs control
@@ -62,9 +69,6 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 ├── prepare_dashboard.py       step 6  builds dashboard_data.csv.gz
 ├── app.py                     step 7  Streamlit dashboard
 ├── ask_data.py                bonus   plain-English question answering used by the dashboard chat tab
-├── prepare_powerbi.py         optional: data file for Power BI
-├── powerbi_measures.txt       optional: DAX measures for Power BI
-│
 ├── answer_table.csv           the 12 answers with their queries
 ├── margin_by_band.csv         unit economics by hour band
 ├── margin_by_city_band.csv    unit economics by city and hour band
@@ -74,7 +78,7 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 ├── store_scenarios.csv        store closure what-ifs
 ├── night_forecast.csv         4-week forecast
 ├── supporting_answers.csv     output of supporting_queries.py
-├── dashboard_data.csv.gz      order-level data the dashboard reads
+├── dashboard_data.csv.gz      generated order-level data (kept locally, excluded from Git)
 │
 └── reports/
     ├── analysis_report.pdf    full report
@@ -83,9 +87,9 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 
 ## 5. Data
 
-The raw dataset is **not included** in this repo. Download it from the assignment page (v1.1 zip: `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip`) and unzip it.
+The row-level dataset is **not included** in this public repo. Download it from the assignment page (v1.1 zip: `https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797833337810-zippto_night_owl_v1.1.zip`) and extract it into `Data_and_Problem_Statement/`. Row-level customer/order files are ignored by Git.
 
-| File | Contents |
+| File in `Data_and_Problem_Statement/` | Contents |
 | --- | --- |
 | `orders.csv` | 340,249 raw order rows, 3 Aug to 22 Nov 2026, with promo codes, fees, delivery minutes and refunds |
 | `customers.csv`, `stores.csv`, `riders.csv` | Dimension tables |
@@ -104,7 +108,7 @@ There are no order-item or standalone promo tables: promo codes are inside `orde
 python -m pip install pandas numpy scipy duckdb streamlit plotly
 ```
 
-Put the unzipped dataset files and this repo's scripts in the **same folder**, then run in this order:
+Keep source data in `Data_and_Problem_Statement/` and scripts in the project root. Run these commands from the project root; generated outputs are written there:
 
 | Step | Command | Check this |
 | --- | --- | --- |
@@ -116,7 +120,7 @@ Put the unzipped dataset files and this repo's scripts in the **same folder**, t
 | 6 | `python prepare_dashboard.py` | `rows: 316981 | night margin total: -631514` |
 | 7 | `python -m streamlit run app.py` | Opens the dashboard at `http://localhost:8501` |
 
-`supporting_queries.py` can be run after step 1 if you want the extra queries. Step 1 can be done with `python run_cleaning.py` instead, which does the same cleaning in DuckDB SQL and gives identical counts. The small difference of ₹1 between steps 3 and 6 is rounding in how the dashboard shares each store-night's cost.
+`supporting_queries.py` can be run after step 1 if you want the extra queries. The small difference of ₹1 between steps 3 and 6 is rounding in how the dashboard shares each store-night's cost.
 
 ## 7. Data quality (M1)
 
@@ -274,6 +278,6 @@ Claude helped profile the data, write the code and draft the report. Every figur
 | --- | --- |
 | `streamlit is not recognized` (Windows) | Run `python -m streamlit run app.py` |
 | `ModuleNotFoundError` | Run the `pip install` line in section 6 |
-| `FileNotFoundError: orders.csv` | Put the dataset files in the same folder as the scripts |
+| `FileNotFoundError: orders.csv` | Extract the source dataset files into `Data_and_Problem_Statement/` |
 | Dashboard fails with a missing CSV | Run steps 4, 5 and 6 so the result files exist |
 | Dashboard numbers differ from the report | Re-run steps 1 to 6 in order |
