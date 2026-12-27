@@ -5,8 +5,8 @@ Data Analyst (Gen AI) assignment, India AI Open Round 2. A full analysis of Zipp
 | Deliverable | Link |
 | --- | --- |
 | Live dashboard (Streamlit) | ADD LINK |
-| Analysis report | ADD LINK (PDF in `reports/`) |
-| CFO memo (1 page) | ADD LINK (PDF in `reports/`) |
+| Analysis report | [Assignment report (PDF)](reports/Assignment_Report.pdf) |
+| CFO memo (1 page) | [CFO memo (PDF)](reports/cfo_memo.pdf) |
 
 ## 1. The answer in 30 seconds
 
@@ -82,7 +82,7 @@ Zippto, a 10-minute grocery app, launched 00:00 to 04:00 IST delivery in 4 citie
 ├── dashboard_data.csv.gz      optional compressed local dashboard export
 │
 └── reports/
-    ├── analysis_report.pdf    full report
+    ├── Assignment_Report.pdf  full report
     └── cfo_memo.pdf           one-page memo
 ```
 
